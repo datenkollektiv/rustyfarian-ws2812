@@ -352,8 +352,8 @@ mod tests {
     fn test_color_to_bits_alternating() {
         // 0xAAAAAA = 10101010 10101010 10101010
         let bits = color_to_bits(0xAAAAAA);
-        for i in 0..24 {
-            assert_eq!(bits[i], i % 2 == 0, "bit {} should be {}", i, i % 2 == 0);
+        for (i, &bit) in bits.iter().enumerate() {
+            assert_eq!(bit, i % 2 == 0, "bit {} should be {}", i, i % 2 == 0);
         }
     }
 
@@ -566,25 +566,25 @@ mod tests {
         let bits = color_to_bits(grb);
 
         // Green byte (bits 0..8): all false — because green channel of red is 0
-        for i in 0..8 {
+        for (i, &bit) in bits.iter().enumerate().take(8) {
             assert!(
-                !bits[i],
+                !bit,
                 "bit {} (green byte) should be false for pure red (G=0)",
                 i
             );
         }
         // Red byte (bits 8..16): all true — because red channel is 255
-        for i in 8..16 {
+        for (i, &bit) in bits.iter().enumerate().take(16).skip(8) {
             assert!(
-                bits[i],
+                bit,
                 "bit {} (red byte) should be true for pure red (R=255)",
                 i
             );
         }
         // Blue byte (bits 16..24): all false — because blue channel of red is 0
-        for i in 16..24 {
+        for (i, &bit) in bits.iter().enumerate().skip(16) {
             assert!(
-                !bits[i],
+                !bit,
                 "bit {} (blue byte) should be false for pure red (B=0)",
                 i
             );
