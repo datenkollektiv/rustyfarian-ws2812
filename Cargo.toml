@@ -32,7 +32,7 @@ pennant = { path = "crates/pennant", version = "0.9" }
 bunting = { path = "crates/bunting", version = "0.9" }
 
 # ESP32 dependencies
-esp-idf-hal = { version = "0.47" }
+esp-idf-hal = { version = "0.48" }
 # Exact pins are intentional: this stack uses `esp-hal/unstable` RMT and GPIO
 # matrix APIs, and companion crates are released as coordinated waves. Bumps
 # should land via the maintenance workflow (see `maintenance-plan.md`) rather
