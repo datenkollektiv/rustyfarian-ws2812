@@ -2,7 +2,7 @@
 
 Release process for the `rustyfarian-ws2812` workspace.
 
-> **Status:** Active process — last exercised for `v0.9.0` (published to crates.io 2026-11-08, all six crates).
+> **Status:** Active process — last exercised for `v0.10.0` (released 2026-12-04, all six crates).
 > The staged publication flow below is proven; update this note after each release.
 
 ## Versioning
@@ -20,7 +20,14 @@ Settle the number before the pre-flight, from evidence, and record it under "Nex
 2. Read `[Unreleased]` in the CHANGELOG: new public API means a minor bump under the rule above, even where Cargo's 0.x rules (and `just semver`) would accept a patch.
 3. Read the Deprecated entries of the last release: an alias kept "for the 0.8 cycle" may go in the next minor; decide each one.
 
-### Next release: `v0.9.0` (decided 2026-11-07)
+### Next release: `v0.10.0` (decided 2026-12-04)
+
+- The rustyfarian family wave `2026-12` names the 0.10 line for all six crates.
+- `rustyfarian-esp-idf-ws2812` moves its public `esp-idf-hal` dependency from 0.47 to 0.48; `esp-idf-sys` is a `links` crate, so that is breaking for a firmware on the 0.47 line.
+- `just semver` against 0.9.0 reported "no semver update required" for the five crates it covers, before the alias removal.
+- The aliases kept "for the 0.8 cycle" (AVR `write`, `ferriswheel`'s `smart-leds-compat`, esp-hal `set_pixels_slice_masked`) are removed, as planned for 0.10.0.
+
+### Previous decision: `v0.9.0` (decided 2026-11-07)
 
 - `just semver 0.8.0`: `bunting`, `ferriswheel`, `pennant` and `rustyfarian-avr-ws2812` report "no semver update required"; `rustyfarian-esp-hal-ws2812` reports `LongFramePolicy` and `DEFAULT_MAX_NOMINAL_MASKED_US` as missing, but both are re-exported at the same path (`pub use bunting::{…}` in `lib.rs`), so code naming them still compiles; this looks like the tool not following re-exports from another crate (not yet confirmed upstream); `rustyfarian-esp-idf-ws2812` is not covered.
 - `bunting` gains public API (`latch` and long-frame helpers, `checked_spi_frame_len`, `collect_truncated`), so the rule above asks for a minor bump; Cargo alone would allow `0.8.1`.
@@ -50,7 +57,13 @@ Before any release:
 
 Note: driver crates cannot dry-run publish until the pure crates of the same version are live on crates.io — see Publish Order below.
 
-### Final hardware pass (next release, `v0.9.0`)
+### Hardware for `v0.10.0`
+
+- 13 unattended runs on a remote bench (`just bench-submit`) on 2026-12-04: the pulse and rainbow examples on ESP32-C3, ESP32-C6, ESP32-S3 and ESP32, on both tiers.
+- Every run booted and passed a 60 s soak; the LED output was not observed, so this is not a full pass.
+- No attended pass exists for this code state; the release notes say so.
+
+### Final hardware pass (record of `v0.9.0`)
 
 The [ADR 012](docs/adr/012-shared-logic-ladder.md) retrofit moves the latch and long-frame logic into `bunting`, so no earlier hardware sign-off covers the release binaries.
 Per-feature hardware gates are removed; this one pass replaces them, runs after the retrofit lands, and blocks the release.
@@ -210,7 +223,7 @@ After pushing the tag, create a GitHub release:
 
 - Navigate to the repository releases page
 - Select tag `vX.Y.Z`
-- Title: `v X.Y.Z`
+- Title: `vX.Y.Z`
 - Body: paste the `## [X.Y.Z]` changelog section verbatim
 
 ## Rollback Procedure

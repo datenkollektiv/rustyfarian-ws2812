@@ -5,6 +5,8 @@
 build = ["just", "build-example", "{example}"]
 # `just flash` takes no port; espflash reads ESPFLASH_PORT, so the detected port is pinned that way.
 flash = ["env", "ESPFLASH_PORT={port}", "just", "flash", "{example}"]
+# `just bench-submit` uploads this merged image to a remote bench host; same build and bootloader as `flash`.
+image = ["just", "bench-image", "{example}", "{image}"]
 
 [boards.s3]
 chip = "esp32s3"

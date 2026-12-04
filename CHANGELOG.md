@@ -6,26 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
+Wave: 2026-12
+
 ### Added
 
-- CI: `cross-target-esp-idf.yml` builds and links every ESP-IDF example on the ESP32-C3, ESP32-C6, ESP32 and ESP32-S3 via the new `just ci-idf <chip>`. Before this no workflow compiled `rustyfarian-esp-idf-ws2812` at all. Green means "links under ESP-IDF v6.1", not "hardware-validated".
-- bench: `bench/README.md` records the first full pass (`--unattended` and `--attended`): the ESP32-C3-DevKitM-1 (`c3-mini1`) on 2026-11-14; the S3, C6, ESP32 and Nano are still open.
+- CI: `cross-target-esp-idf.yml` links every ESP-IDF example on the ESP32-C3, C6, ESP32 and S3 via `just ci-idf <chip>`; green means "links under ESP-IDF v6.1", not "hardware-validated".
+- bench: `just bench-submit <board> <example>` runs a check on a remote bench host; unattended, so never a full pass.
+- bench: first full pass (`--unattended` and `--attended`) recorded in `bench/README.md`: `c3-mini1` (ESP32-C3-DevKitM-1) on 2026-11-14.
 
 ### Changed
 
-- CI adopts the shared [rustyfarian-ci](https://github.com/datenkollektiv/rustyfarian-ci) `@v1`: the fmt, clippy, test, deny and audit jobs call its reusable `host-checks.yml`, and the cross-target workflows use its setup actions. Every job runs exactly one `just ci-<job>` recipe and has a timeout; `just act [job]` replaces the `act-*` recipes. `rust.yml` now runs `test` and `deny` as separate jobs, so the GitHub check names change (e.g. `test / test`).
-- CI: the clippy job now also lints pennant's `hal` feature (`just clippy-pennant-hal`), which `just verify` already ran; `just ci` is now `verify` then `deny`, the same host checks as CI except audit.
-- just: the recipes follow the rustyfarian family contract: `just check-hal c3` replaces `just check-hal-c3`, `pre-commit` is `fmt` then `verify`, and `verify` also checks ferriswheel's `smart-leds-trait` and `smart-leds-compat` features.
-- just: `just setup tools` also installs `cargo-semver-checks`, `espflash`, `ldproxy` and uv, `just setup avr` installs `ravedude`, and `just ramdisk prune [days]` drops idle target trees from the shared RAM disk.
-- bench: the C3 board key is now `c3-mini1` (the catalogue's ESP32-C3-DevKitM-1), so run `just bench c3-mini1`; the runner pin moves to rustyfarian-bench v0.5.0, which finds the Nano by its USB identity.
-- bench: unattended soak windows that follow a boot step now fail on a reboot (`ESP-ROM:`, `rst:0x`); windows right after the reset keep reading the boot banner and say so.
-- Dependabot also watches GitHub Actions and Cargo, with the ESP-IDF and the exact-pinned esp-hal stacks grouped so each moves as one PR.
-- The workspace builds its ESP-IDF examples and bench firmware against ESP-IDF v6.1 (was v5.3.3); the libraries still do not pin an ESP-IDF version.
-- `.cargo/config.toml` is now committed. It carries the ESP-IDF pin, the `ldproxy` linker, `build-std`, the esp-hal linker scripts and the `sdkconfig.defaults` path, so before this a fresh clone could not build firmware. Cargo never reads it for downstream users.
+- `rustyfarian-esp-idf-ws2812`: `esp-idf-hal` 0.47 → 0.48 (`esp-idf-sys` 0.39.0); a `links` crate, so a firmware must be on the same 0.48 line.
+- A firmware on ESP-IDF v6.x must set `--cfg espidf_picolibc` in its rustflags: `esp-idf-sys` 0.39.0 fails without it under picolibc, the ESP-IDF default since v6.0.
+- `rustyfarian-esp-hal-ws2812`: `esp-hal` 1.2.2 → 1.2.3, a patch with no RMT change; like the ESP-IDF driver, soak-tested unattended on a remote bench on four chips, LED output not observed.
+
+### Removed
+
+- `rustyfarian-avr-ws2812`: **Breaking:** `Ws2812Spi::write` and `Ws2812BitBang::write` (deprecated since 0.8.0); use `set_pixels_slice`; the `SmartLedsWrite::write` impls stay.
+- `rustyfarian-esp-hal-ws2812`: **Breaking:** `Ws2812Rmt::set_pixels_slice_masked` (deprecated since 0.8.0); use `set_pixels_slice`, which masks long frames under the default `LongFramePolicy::CriticalSection`.
+  - The removed method ignored the masked-time ceiling; `set_pixels_slice` returns `Error::FrameTooLong` and sends nothing above it (1 ms by default, about 32 LEDs), so raise or lift it with `with_max_nominal_masked_us` for longer strips.
+  - A driver configured with `LongFramePolicy::Poll` or `Reject` loses its masked option; restore `CriticalSection` for the frames that need masking.
+- `ferriswheel`: **Breaking:** the `smart-leds-compat` feature (deprecated since 0.8.0); enable `smart-leds-trait`.
 
 ### Fixed
 
-- `rustyfarian-esp-idf-ws2812`: the `Error::Channel` hint for `ESP_ERR_INVALID_ARG` now also appears when `CONFIG_RMT_TX_ISR_CACHE_SAFE` is enabled. From ESP-IDF 5.5 that setting triggers the failure, and `CONFIG_RMT_ISR_IRAM_SAFE` is a deprecated option that enables it, so the hint was missing when the new setting was enabled directly.
+- `rustyfarian-esp-idf-ws2812`: the `Error::Channel` hint for `ESP_ERR_INVALID_ARG` also appears with `CONFIG_RMT_TX_ISR_CACHE_SAFE` enabled, the setting that triggers the failure from ESP-IDF 5.5.
 
 ## [0.9.0] - 2026-11-08
 

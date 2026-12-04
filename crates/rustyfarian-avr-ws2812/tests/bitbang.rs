@@ -8,7 +8,7 @@
 //! - Public types implement the expected traits.
 //! - `SmartLedsWrite` adapter forwards to the inner `set_pixels_slice` (the AVR send is a
 //!   no-op on host, but the trait machinery and stack-buffer adapter are exercised).
-//! - `set_pixel`, the deprecated `write` alias and the `pennant::StatusLed` impl delegate
+//! - `set_pixel` and the `pennant::StatusLed` impl delegate
 //!   to the same host stub.
 //!
 //! Run via `just test-avr-all-features`.
@@ -47,14 +47,6 @@ fn set_pixels_slice_returns_ok_on_host_stub() {
 fn set_pixel_forwards_on_host_stub() {
     let mut driver: Ws2812BitBang<(), { ports::PORTB }, 3> = Ws2812BitBang::new(());
     assert!(driver.set_pixel(RGB8::new(0, 0, 255)).is_ok());
-}
-
-#[test]
-#[allow(deprecated)]
-fn write_alias_still_compiles() {
-    let mut driver: Ws2812BitBang<(), { ports::PORTB }, 3> = Ws2812BitBang::new(());
-    let pixels = [RGB8::new(8, 0, 0); 10];
-    assert!(driver.write(&pixels).is_ok());
 }
 
 #[cfg(feature = "pennant")]

@@ -31,6 +31,21 @@ let colors = [RGB8::new(255, 0, 0), RGB8::new(0, 255, 0), RGB8::new(0, 0, 255)];
 led.set_pixels_slice(&colors)?;
 ```
 
+## Firmware Requirements
+
+The driver is built against `esp-idf-hal` 0.48 (`esp-idf-sys` 0.39).
+`esp-idf-sys` is a `links` crate, so the firmware and every other crate in it must use the same `esp-idf-hal` 0.48 line.
+
+When ESP-IDF is built with picolibc (the default since ESP-IDF v6.0, an option since v5.5), the firmware must pass `--cfg espidf_picolibc` in the rustflags of its ESP-IDF target; `esp-idf-sys` 0.39 fails the build otherwise.
+Set it in the firmware's own `.cargo/config.toml`, because Cargo does not read this crate's configuration:
+
+```toml
+[target.riscv32imac-esp-espidf]
+rustflags = ["--cfg", "espidf_time64", "--cfg", "espidf_picolibc"]
+```
+
+Leave the flag out when ESP-IDF is built with newlib (the default up to v5.x); `esp-idf-sys` rejects that mismatch too.
+
 ## Long Frames and Radios
 
 The RMT channel is refilled from the RMT interrupt service routine (ISR), so task latency does not delay the refill.

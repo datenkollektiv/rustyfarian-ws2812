@@ -3,6 +3,8 @@ set -euo pipefail
 # run-example.sh — build and flash a driver example
 # Usage: scripts/run-example.sh <example> [hal_dir [idf_dir]]
 #   example: {driver}_{chip}_{name}  e.g. hal_c6_rainbow, idf_c3_rainbow
+# With SAVE_IMAGE=<file> set, nothing is flashed: the same build is written to <file> as one
+# merged flash image (bootloader, partition table, app) for `just bench-submit`.
 #
 # NOTE: This script is invoked by justfile recipes (e.g. `just run-example`).
 # User-facing error messages intentionally reference `just` commands, not this
@@ -23,6 +25,24 @@ idf_dir="${3:-target/idf}"
 
 prefix=$(printf '%s' "$example" | cut -d_ -f1)
 chip=$(printf '%s' "$example" | cut -d_ -f2)
+
+# flash_or_save <mcu> <elf> <bootloader-or-empty>
+# Flashes the ELF, or with SAVE_IMAGE set writes the merged image instead; both take the same
+# bootloader, so the image is what a local flash would have put on the board.
+flash_or_save() {
+    local mcu="$1" elf="$2" bl="$3"
+    local bl_args=()
+    if [ -n "$bl" ]; then
+        bl_args=(--bootloader "$bl")
+    fi
+    if [ -n "${SAVE_IMAGE:-}" ]; then
+        printf 'Saving merged image of %s to %s (bootloader: %s)...\n' "$example" "$SAVE_IMAGE" "${bl:-espflash default}"
+        espflash save-image --chip "$mcu" --merge ${bl_args[@]+"${bl_args[@]}"} --ignore-app-descriptor "$elf" "$SAVE_IMAGE"
+    else
+        printf 'Flashing %s (bootloader: %s)...\n' "$example" "${bl:-espflash default}"
+        espflash flash ${bl_args[@]+"${bl_args[@]}"} --ignore-app-descriptor "$elf"
+    fi
+}
 
 # Derive the package from the example prefix; the prefix alone identifies the crate.
 case "$prefix" in
@@ -97,8 +117,7 @@ case "$prefix" in
             printf 'Error: HAL examples require the IDF-built bootloader; rebuild an IDF example to populate it: just build-example idf_%s_rainbow\n' "$chip" >&2
             exit 1
         fi
-        printf 'Flashing %s with bootloader %s...\n' "$example" "$bl"
-        espflash flash --bootloader "$bl" --ignore-app-descriptor "$hal_dir/$hal_target/release/examples/$example"
+        flash_or_save "$mcu" "$hal_dir/$hal_target/release/examples/$example" "$bl"
         ;;
     idf)
         case "$chip" in
@@ -133,11 +152,7 @@ case "$prefix" in
         bl=$(find_idf_bootloader "$idf_target" "$idf_dir")
         if [ -z "$bl" ]; then
             printf 'Warning: built bootloader not found, using espflash default (may fail on page-size mismatch)\n' >&2
-            printf 'Flashing %s...\n' "$example"
-            espflash flash --ignore-app-descriptor "$idf_dir/$idf_target/debug/examples/$example"
-        else
-            printf 'Flashing %s with bootloader %s...\n' "$example" "$bl"
-            espflash flash --bootloader "$bl" --ignore-app-descriptor "$idf_dir/$idf_target/debug/examples/$example"
         fi
+        flash_or_save "$mcu" "$idf_dir/$idf_target/debug/examples/$example" "$bl"
         ;;
 esac

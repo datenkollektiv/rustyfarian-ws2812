@@ -26,25 +26,25 @@ defaults and select exactly one chip feature.
 **ESP32-C6** (default — no `Cargo.toml` override needed):
 
 ```toml
-rustyfarian-esp-hal-ws2812 = { version = "0.9" }
+rustyfarian-esp-hal-ws2812 = { version = "0.10" }
 ```
 
 **ESP32-C3:**
 
 ```toml
-rustyfarian-esp-hal-ws2812 = { version = "0.9", default-features = false, features = ["esp32c3", "unstable", "pennant"] }
+rustyfarian-esp-hal-ws2812 = { version = "0.10", default-features = false, features = ["esp32c3", "unstable", "pennant"] }
 ```
 
 **Classic ESP32 / WROOM-32** (requires the `esp` Xtensa toolchain):
 
 ```toml
-rustyfarian-esp-hal-ws2812 = { version = "0.9", default-features = false, features = ["esp32", "unstable", "pennant"] }
+rustyfarian-esp-hal-ws2812 = { version = "0.10", default-features = false, features = ["esp32", "unstable", "pennant"] }
 ```
 
 **ESP32-S3** (requires the `esp` Xtensa toolchain):
 
 ```toml
-rustyfarian-esp-hal-ws2812 = { version = "0.9", default-features = false, features = ["esp32s3", "unstable", "pennant"] }
+rustyfarian-esp-hal-ws2812 = { version = "0.10", default-features = false, features = ["esp32s3", "unstable", "pennant"] }
 ```
 
 ```rust
@@ -100,7 +100,6 @@ A dead classic ESP32 peripheral can still hang in the drop, which fills the end 
 On an async timeout, the future is dropped and the frame is lost; the async driver does not lose its channel.
 Frames that fit in channel RAM are not bounded by the timeout or the ceiling.
 
-The deprecated `set_pixels_slice_masked` always masks interrupts, regardless of length and policy; the default policy covers that use case, so call `set_pixels_slice` instead.
 Firmware with a radio that uses the async `CriticalSection` path should build with `ESP_HAL_CONFIG_PLACE_RMT_DRIVER_IN_RAM=true`.
 The only evidence that requires it is an earlier async bench, which garbled 12-LED frames with Wi-Fi active until the setting was enabled.
 For the blocking driver, the setting is recommended as margin only.

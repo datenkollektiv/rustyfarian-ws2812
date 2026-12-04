@@ -124,7 +124,6 @@
 //!
 //! Both backends share the method names of the ESP driver crates:
 //! `set_pixels_slice(&[RGB8])` sends a whole frame and `set_pixel(RGB8)` sends a one-LED frame.
-//! The 0.7 method `write` stays as a deprecated alias of `set_pixels_slice` for the 0.8 cycle.
 //!
 //! # Optional features
 //!
@@ -267,13 +266,6 @@ impl<SPI: SpiBus, const N: usize> Ws2812Spi<SPI, N> {
         self.set_pixels_slice(&[rgb])
     }
 
-    /// Deprecated alias of [`set_pixels_slice`](Self::set_pixels_slice).
-    #[deprecated(since = "0.8.0", note = "renamed to `set_pixels_slice`")]
-    #[inline]
-    pub fn write(&mut self, colors: &[RGB8]) -> Result<(), SpiError<SPI::Error>> {
-        self.set_pixels_slice(colors)
-    }
-
     /// Releases the inner SPI bus, consuming the driver.
     pub fn release(self) -> SPI {
         self.spi
@@ -303,12 +295,6 @@ impl<SPI: SpiBus, const N: usize> Ws2812Spi<SPI, N> {
 /// 256 colors — the cap matches [`ferriswheel::effect::MAX_LEDS`]. This avoids
 /// dynamic allocation while staying within the workspace's pure-logic contract.
 /// If you need longer chains, use the inherent `set_pixels_slice` with a slice of any length.
-///
-/// # Method resolution
-///
-/// The trait method is also called `write`, and the deprecated inherent alias `write` shadows it
-/// for plain method-call syntax.
-/// Call the trait explicitly with `SmartLedsWrite::write(&mut ws, iter)`.
 ///
 /// [`smart-leds`]: https://crates.io/crates/smart-leds
 /// [`ferriswheel::effect::MAX_LEDS`]: https://docs.rs/ferriswheel/latest/ferriswheel/effect/constant.MAX_LEDS.html
@@ -449,16 +435,6 @@ mod tests {
         let mut ws: Ws2812Spi<RecordingSpi, N> = Ws2812Spi::new(RecordingSpi::default());
         ws.set_pixels_slice(&[]).unwrap();
         assert!(ws.release().writes.is_empty());
-    }
-
-    #[test]
-    #[allow(deprecated)]
-    fn write_alias_matches_set_pixels_slice() {
-        const N: usize = spi_buffer_size(2);
-        let mut ws: Ws2812Spi<RecordingSpi, N> = Ws2812Spi::new(RecordingSpi::default());
-        ws.write(&[RGB8::new(1, 2, 3); 2]).unwrap();
-        ws.set_pixels_slice(&[RGB8::new(1, 2, 3); 2]).unwrap();
-        assert_eq!(ws.release().writes, std::vec![N, N]);
     }
 
     #[cfg(feature = "pennant")]

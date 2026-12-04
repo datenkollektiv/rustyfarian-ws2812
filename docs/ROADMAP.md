@@ -79,9 +79,9 @@ removed and the dep graph cleans up.
 
 Current entries (as of 2026-05):
 
-- `RUSTSEC-2024-0436` — `paste` unmaintained; a **direct** dependency of `esp-hal 1.2.2`
+- `RUSTSEC-2024-0436` — `paste` unmaintained; a **direct** dependency of `esp-hal 1.2.3`
   as well as transitive through `riscv 0.15.0`. Bumping `riscv` alone therefore cannot
-  clear it — `esp-hal` must drop `paste` first. Re-checked 2026-09-21 against 1.2.2
+  clear it — `esp-hal` must drop `paste` first. Re-checked 2026-12-03 against 1.2.3
   (still present); re-run `cargo tree -i paste` after each `esp-hal` bump.
 
 (The `bare-metal` / `atdf2svd` exceptions previously needed for `rustyfarian-avr-ws2812`
@@ -129,7 +129,7 @@ Build the frame sweeps with `ESP_HAL_CONFIG_PLACE_RMT_DRIVER_IN_RAM=true`, confi
 
 ### Downstream C3 Wi-Fi re-bench of the long-frame paths
 
-Re-run R1 (default `set_pixels_slice`), R2 (`SmartLedsWrite::write`), R3 (`Poll`), R4 (ceiling lifted) and R5 (`set_pixels_slice_masked`), plus the async path, under Wi-Fi on a C3 in a downstream project.
+Re-run R1 (default `set_pixels_slice`), R2 (`SmartLedsWrite::write`), R3 (`Poll`) and R4 (ceiling lifted), plus the async path, under Wi-Fi on a C3 in a downstream project.
 The in-repo long-frame checks run in the v0.9.0 hardware pass; these were split off on 2026-11-07 because they need the downstream radio bench.
 
 ### Add esp-hal rainbow examples, so the bench `rainbow` check covers both tiers
@@ -157,6 +157,9 @@ panics on bitwise-OR'd flag values (e.g. `COMPLETE | MEM_FULL = 0x03`) that the 
 legitimately returns.
 Re-checked 2026-09-21 against the `esp-idf-hal 0.47.0` source: the `_ => panic!` arm in
 `src/rmt/encoder.rs` is unchanged, so the workaround is still required on 0.47.
+Re-checked 2026-12-03 against the `esp-idf-hal 0.48.0` source: the conversion is now
+`EnumSet::from_repr_truncated` with no panic arm, so the cause is fixed upstream.
+The workaround stays until `send_and_wait` has run on hardware with a frame long enough to return `COMPLETE | MEM_FULL`.
 Since the encode callback runs in ISR context, the panic triggers `abort()`.
 We work around this by using `start_send` + `wait_all_done` directly with the C-side
 `BytesEncoder`, bypassing the Rust `EncoderWrapper` entirely.
@@ -300,6 +303,7 @@ Decision should follow a stability review and user feedback.
 has no async transmit API.
 Re-checked 2026-09-21: `0.47.0` added only an async `wait_for_progress`; `start_send`,
 `send_iter` and `send_and_wait` remain synchronous.
+Re-checked 2026-12-03: `src/rmt/tx_channel.rs` is identical in `0.48.0`.
 If a future `esp-idf-hal` release adds async RMT (likely using `esp-idf-svc`'s executor or
 `tokio`, not Embassy), async support can be added to the IDF driver under a separate feature flag.
 This would be a different runtime from the HAL driver's Embassy-based async (see [ADR 008](adr/008-embassy-as-async-runtime.md))

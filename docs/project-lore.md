@@ -68,6 +68,11 @@ Symptom: every esp-idf-sys build dies in `idf_tools.py install` when it loads es
 ESP-IDF v6.1 installs esp-clang `esp-21.1.3_20260408`, whose `libclang.so` has no libxml2 dependency (`readelf -d` on x86_64 and aarch64, 2026-11-12). A fresh clone built `idf_c6_rainbow` on `ubuntu:26.04` (aarch64, Python 3.14.4) the same day.
 Fix: move the ESP-IDF pin to v6.1, then drop the `ubuntu-24.04` runner pin; dropping the runner pin while still on v5.3.3 breaks CI again.
 
+**From `esp-idf-sys` 0.39.0, an ESP-IDF v6.x build without `--cfg espidf_picolibc` in the rustflags fails; before 0.39.0 the same mismatch built silently with wrong `open` flags.**
+ESP-IDF uses picolibc by default since v6.0, and the `libc` crate keeps the newlib values of `O_APPEND`, `O_CREAT` and `O_TRUNC` unless that cfg is set, so `std::fs` opens files with the wrong flags.
+Symptom: ``libc/esp-idf-sys constant mismatch for `O_APPEND`: esp-idf=1024 libc=8`` in `esp-idf-sys`, on every chip (reproduced 2026-12-03 with ESP-IDF v6.1).
+Fix: add `"--cfg", "espidf_picolibc"` to every `*-esp-espidf` target in `.cargo/config.toml`, and remove it again for a newlib build (ESP-IDF 5.x default).
+
 ---
 
 ## ESP32 Target Selection
@@ -218,10 +223,12 @@ Fix: request only widths that are whole multiples of the tick, which `bunting::n
 Symptom: `abort() was called at PC 0x...` with trace through `lock_acquire_generic` → `usb_serial_jtag_write`.
 Fix: use `start_send` + `wait_all_done` directly with `BytesEncoder` (a `RawEncoder`), bypassing `EncoderWrapper` so the ISR calls the C encode function with no Rust wrapper.
 Still present in `esp-idf-hal 0.47.0` (re-checked 2026-09-21 against `src/rmt/encoder.rs`); the workaround survives the 0.47 bump.
+Fixed in `esp-idf-hal 0.48.0`, which converts with `EnumSet::from_repr_truncated` (source-verified 2026-12-03, not hardware-verified); the workaround is still in place.
 
 **`CONFIG_RMT_ISR_IRAM_SAFE=y` makes `Ws2812Rmt::new` fail with `ESP_ERR_INVALID_ARG` ("on_trans_done callback not in IRAM").**
 `esp-idf-hal 0.47.0` `TxChannelDriver` always registers its flash-resident `handle_isr` as `on_trans_done`, and ESP-IDF v5.3.3 rejects non-IRAM callbacks when the ISR is IRAM-safe.
 Source-verified 2026-11-01 (`esp-idf-hal` `src/rmt/tx_channel.rs:35-37`, `:216`; ESP-IDF `rmt_tx.c:506-508`); reproduced on the downstream rgb-clock C3 bench the same day, where the OTA image then rolled back.
+`src/rmt/tx_channel.rs` is identical in `esp-idf-hal 0.48.0` (diffed 2026-12-03), so this still holds.
 With the default (`n`), a 12-LED ring stayed clean through a 1.6 MB OTA download on that bench (one run, no analyser).
 Fix: leave the setting off until esp-idf-hal places its callback in IRAM; do not recommend it in the docs.
 From ESP-IDF 5.5 the check is keyed on `CONFIG_RMT_TX_ISR_CACHE_SAFE`, and `CONFIG_RMT_ISR_IRAM_SAFE` is a deprecated option that enables it (Kconfig source-checked 2026-11-12 for v5.4.4, v5.5, v5.5.6 and v6.1; v6.1 `rmt_tx.c:506-508`), so on 5.5+ enabling either one breaks `Ws2812Rmt::new`.
