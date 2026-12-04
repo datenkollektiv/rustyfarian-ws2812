@@ -1,6 +1,6 @@
 # esp-hal Companion Crate Version Matrix
 
-## Current State — `esp-hal 1.2.2` (September 2026 wave)
+## Current State — `esp-hal 1.2.3` (September 2026 wave + November patch)
 
 Applied 2026-09-21 during the quarterly maintenance cycle; tracked by
 [`docs/features/archive/esp-hal-stack-upgrade-september-2026-v1.md`](features/archive/esp-hal-stack-upgrade-september-2026-v1.md).
@@ -17,7 +17,7 @@ crates now declare 1.95, while the workspace floor stays at 1.88 because the AVR
 
 | Crate                    | Current    | Notes                                                                                                                                                                                                        |
 |:-------------------------|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `esp-hal`                | **1.2.2**  | Removed `SoftwareInterruptControl` / `SW_INTERRUPT`, added `FROM_CPU_INTRn` singletons (#6142). No RMT/GPIO changes on our path; RMT entries are P4/S31 support. Still depends on `paste` directly           |
+| `esp-hal`                | **1.2.3**  | Removed `SoftwareInterruptControl` / `SW_INTERRUPT`, added `FROM_CPU_INTRn` singletons (#6142). No RMT/GPIO changes on our path; RMT entries are P4/S31 support. Still depends on `paste` directly           |
 | `esp-rtos`               | **0.4.0**  | `start(timer, FROM_CPU_INTR0<'static>)` on every chip, no arch cfg. Fixes a potential RISC-V crash (#5641) and task-stack lifetime bugs (#6032, #6027). Requires `embassy-executor 0.10`, `embassy-sync 0.8` |
 | `esp-bootloader-esp-idf` | **0.6.0**  | Pulls `esp-storage 0.10.0` (new transitive) alongside `esp-alloc 0.11.0`                                                                                                                                     |
 | `esp-println`            | **0.18.0** |                                                                                                                                                                                                              |
@@ -28,6 +28,11 @@ crates now declare 1.95, while the workspace floor stays at 1.88 because the AVR
 `esp-sync 0.3.0` still ships the deliberate `embassy-sync` 0.6.2 / 0.7.2 / 0.8.0 shim set;
 multiple `embassy-sync` versions in `Cargo.lock` remain expected. `esp-riscv-rt` moved to 0.15.0,
 `esp-hal-procmacros` to 0.23.0, `esp-config` to 0.8.0; `riscv` stays 0.15.0.
+
+`esp-hal` is pinned to the 1.2.3 patch (2026-11-26) since December 2026.
+Its source differs from 1.2.2 in GPIO output-disable for the upper pin bank, the Xtensa start-up literals and non-RMT internals; `src/rmt.rs` is identical.
+The companion crates did not release, so the table above is otherwise unchanged.
+Compile-verified only.
 
 ---
 

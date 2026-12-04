@@ -55,7 +55,9 @@ For ad-hoc cargo invocations on platform-independent crates, always pass `--targ
 
 **Effect builder pattern.** Constructors return `Result<Self, EffectError>`; `with_*` methods chain. Inherent methods + `impl Effect` delegation avoids recursion. See any file under `crates/ferriswheel/src/` for the pattern (e.g. `pulse.rs`).
 
-**`Cargo.toml` writes vs reads.** The workspace ignores `Cargo.lock` (it's a library workspace). Library bumps must use exact pins in `[workspace.dependencies]` to prevent caret drift.
+**No committed `Cargo.lock`.** It is a library workspace, so every build resolves dependencies fresh.
+Only the esp-hal stack above is exact-pinned; the other `[workspace.dependencies]` use caret ranges.
+The standalone `examples/avr-nano-rainbow` is the exception and commits its lockfile.
 
 **Documentation style.** One sentence per line. Use `sh` fences (not `bash`/`shell`). Never put comments inside code snippets — explanatory text goes above the snippet. ADRs follow Michael Nygard format under `docs/adr/NNN-short-description.md`.
 

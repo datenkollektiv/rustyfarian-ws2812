@@ -48,7 +48,7 @@
 //! Every send waits for the transmit to complete without a timeout (`wait_all_done(None)`), so a stalled RMT peripheral blocks the call.
 //!
 //! **Do not enable `CONFIG_RMT_ISR_IRAM_SAFE` or, from ESP-IDF 5.5, `CONFIG_RMT_TX_ISR_CACHE_SAFE`.**
-//! esp-idf-hal 0.47 registers a transmit-done callback that lives in flash, and ESP-IDF rejects it when the TX ISR is IRAM-safe.
+//! esp-idf-hal 0.48 registers a transmit-done callback that lives in flash, and ESP-IDF rejects it when the TX ISR is IRAM-safe.
 //! [`Ws2812Rmt::new`] then fails with `ESP_ERR_INVALID_ARG` ("on_trans_done callback not in IRAM").
 //! When the setting is enabled, an `ESP_ERR_INVALID_ARG` from the constructor names it as the likely cause.
 //! This holds until esp-idf-hal places its callback in IRAM.
@@ -67,9 +67,10 @@
 // Use `just check-idf` / `just build-all` for IDF-target verification.
 #![cfg(target_os = "espidf")]
 
-// Built against esp-idf-hal 0.47 (TxChannelDriver and BytesEncoder arrived in 0.46).
-// Uses a workaround for a send_and_wait bug present in 0.46.2 and still
-// unfixed in 0.47.0 (see transmit_bytes and ROADMAP.md).
+// Built against esp-idf-hal 0.48 (TxChannelDriver and BytesEncoder arrived in 0.46).
+// Still uses the workaround for a send_and_wait bug present in 0.46.2 and 0.47.0.
+// 0.48.0 fixes the bug; the workaround stays until the fixed path has run on hardware
+// (see transmit_bytes and ROADMAP.md).
 use bunting::rgb_to_grb_bytes;
 use core::time::Duration;
 use esp_idf_hal::{
@@ -166,7 +167,7 @@ impl core::fmt::Display for Error {
                 "RMT resolution must be at least {} MHz for WS2812 timing (got {hz} Hz)",
                 MIN_RESOLUTION_HZ / 1_000_000
             ),
-            // esp-idf-hal 0.47 registers a flash-resident transmit-done callback, which ESP-IDF rejects
+            // esp-idf-hal 0.48 registers a flash-resident transmit-done callback, which ESP-IDF rejects
             // with ESP_ERR_INVALID_ARG when the RMT TX ISR is IRAM-safe. ESP-IDF 5.5 split the setting:
             // CONFIG_RMT_ISR_IRAM_SAFE became a deprecated option that enables CONFIG_RMT_TX_ISR_CACHE_SAFE.
             // Other invalid configurations return the same code, so the text names the setting as the
@@ -178,7 +179,7 @@ impl core::fmt::Display for Error {
                 f.write_str(
                     "RMT TX channel creation failed with ESP_ERR_INVALID_ARG; the RMT ISR IRAM-safe setting (CONFIG_RMT_ISR_IRAM_SAFE, \
                      or CONFIG_RMT_TX_ISR_CACHE_SAFE from ESP-IDF 5.5) is enabled, \
-                     which esp-idf-hal 0.47 does not support (its transmit-done callback is not in IRAM), \
+                     which esp-idf-hal 0.48 does not support (its transmit-done callback is not in IRAM), \
                      so check that setting first",
                 )
             }
@@ -212,8 +213,8 @@ const _: () = assert!(bunting::latch_wait_us_from_ns(1) == 1);
 /// Using `start_send` + `wait_all_done` passes the C encoder handle directly
 /// to `rmt_transmit`, so the ISR calls the C encode function with no Rust
 /// wrapper in the path.
-// TODO: Switch back to send_and_wait when esp-idf-hal fixes EncoderWrapper
-// to handle bitwise-OR'd rmt_encode_state_t flags. See ROADMAP.md.
+// TODO: Switch back to send_and_wait. esp-idf-hal 0.48.0 handles bitwise-OR'd
+// rmt_encode_state_t flags; the switch waits for a hardware run. See ROADMAP.md.
 //
 // Every send path goes through here, so the latch wait and stamp live here too.
 fn transmit_bytes(

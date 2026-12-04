@@ -206,13 +206,6 @@ impl<P, const PORT_ADDR: u8, const PIN_BIT: u8> Ws2812BitBang<P, PORT_ADDR, PIN_
         self.set_pixels_slice(&[rgb])
     }
 
-    /// Deprecated alias of [`set_pixels_slice`](Self::set_pixels_slice).
-    #[deprecated(since = "0.8.0", note = "renamed to `set_pixels_slice`")]
-    #[inline]
-    pub fn write(&mut self, colors: &[RGB8]) -> Result<(), BitBangError> {
-        self.set_pixels_slice(colors)
-    }
-
     /// Consume the driver and return the wrapped pin so the caller can repurpose it.
     pub fn release(self) -> P {
         self._pin
@@ -243,12 +236,6 @@ impl<P, const PORT_ADDR: u8, const PIN_BIT: u8> Ws2812BitBang<P, PORT_ADDR, PIN_
 /// 256 colors — the cap matches [`ferriswheel::effect::MAX_LEDS`]. This avoids
 /// dynamic allocation while staying within the workspace's pure-logic contract.
 /// If you need longer chains, use the inherent `set_pixels_slice` with a slice of any length.
-///
-/// # Method resolution
-///
-/// The trait method is also called `write`, and the deprecated inherent alias `write` shadows it
-/// for plain method-call syntax.
-/// Call the trait explicitly with `SmartLedsWrite::write(&mut driver, iter)`.
 ///
 /// [`smart-leds`]: https://crates.io/crates/smart-leds
 /// [`ferriswheel::effect::MAX_LEDS`]: https://docs.rs/ferriswheel/latest/ferriswheel/effect/constant.MAX_LEDS.html

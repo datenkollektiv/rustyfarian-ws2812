@@ -3,6 +3,9 @@ resolver = "2"
 members = ["crates/*"]
 exclude = ["examples/avr-nano-rainbow"]
 
+[workspace.metadata.rustyfarian]
+wave = "2026-12"
+
 [workspace.package]
 authors = ["datenkollektiv"]
 edition = "2021"
@@ -27,18 +30,18 @@ embedded-hal = { version = "1.0", default-features = false }
 critical-section = "1.2"
 
 # Internal crates
-ferriswheel = { path = "crates/ferriswheel", version = "0.9" }
-pennant = { path = "crates/pennant", version = "0.9" }
-bunting = { path = "crates/bunting", version = "0.9" }
+ferriswheel = { path = "crates/ferriswheel", version = "0.10" }
+pennant = { path = "crates/pennant", version = "0.10" }
+bunting = { path = "crates/bunting", version = "0.10" }
 
 # ESP32 dependencies
-esp-idf-hal = { version = "0.47" }
+esp-idf-hal = { version = "0.48" }
 # Exact pins are intentional: this stack uses `esp-hal/unstable` RMT and GPIO
 # matrix APIs, and companion crates are released as coordinated waves. Bumps
 # should land via the maintenance workflow (see `maintenance-plan.md`) rather
 # than transparent fresh-resolution drift. Re-run `just check-hal` after any bump.
 # Chip selection and "unstable" are forwarded via features in the driver crate.
-esp-hal = { version = "=1.2.2" }
+esp-hal = { version = "=1.2.3" }
 # App descriptor required for IDF bootloader compatibility; chip feature forwarded from the driver crate.
 esp-bootloader-esp-idf = { version = "=0.6.0", default-features = false }
 # Bare-metal serial output via USB-JTAG ROM; no esp-hal dependency.
