@@ -12,8 +12,9 @@ name: AVR upstream early warning
 # examples/avr-nano-rainbow/Cargo.toml (and commit the regenerated lockfile) when ready.
 #
 # Worth knowing: avr-hal publishes nothing to crates.io and ships no tags or releases, and
-# its own CI pins the same nightly we do (nightly-2025-04-27) with no MSRV policy and no
-# maintained changelog — so an upstream toolchain bump would surface here first.
+# has no MSRV policy and no maintained changelog. Its own CI pins a nightly; when it moved
+# from nightly-2025-04-27 to nightly-2026-10-31 (2026-11-05) this job stayed green, because
+# upstream still built on our older pin — so compare its rust-toolchain.toml as well.
 
 on:
   schedule:

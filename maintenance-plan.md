@@ -8,7 +8,7 @@ Covers: build verification, dependency updates, security scanning, CI/CD
 status, hardware-target validation, and toolchain freshness.
 
 The first end-to-end cycle ran on 2026-04-29; the artefacts in
-the local, gitignored `audit/` directory serve as concrete templates for the audit / plan /
+the local, gitignored `var/audit/` directory serve as concrete templates for the audit / plan /
 maintenance file structure.
 
 ## Build & Test
@@ -255,20 +255,20 @@ Documents that should be reviewed for staleness during quarterly cycles:
 
 ## Maintenance Protocol
 
-Each maintenance cycle produces three files in `audit/`:
+Each maintenance cycle produces three files in `var/audit/`:
 1. `YYYY-MM-DD-<cadence>-audit.md` — read-only assessment.
 2. `YYYY-MM-DD-<cadence>-plan.md` — executable plan derived from the audit.
 3. `YYYY-MM-DD-<cadence>-maintenance.md` — record of what was actually applied,
    including outcomes for any deferred items resolved during the cycle.
 
-The `audit/` directory is **git-ignored** — these are internal maintenance logs
+The `var/audit/` directory is **git-ignored** — these are internal maintenance logs
 not intended for public consumption. Behavioural changes that result from a
 maintenance cycle (dependency bumps, API migrations, bug fixes) belong in
 `CHANGELOG.md ## [Unreleased]`; deferred or recurring concerns belong in
 `docs/ROADMAP.md`; non-obvious technical insights belong in `docs/project-lore.md`.
 
 The 2026-04-29 quarterly cycle's three files demonstrate the structure end-to-end.
-Because `audit/` is git-ignored, do not rely on those local files for bootstrap in
+Because `var/audit/` is git-ignored, do not rely on those local files for bootstrap in
 a fresh clone; use the following minimal templates instead:
 
 - `YYYY-MM-DD-<cadence>-audit.md`

@@ -13,15 +13,15 @@ Cargo.lock
 .idea/
 .claude/
 CLAUDE.md
-release/
-review-queue/
-/archive/
 /memory/
-# Tracking notes for requests filed with other repos; they cite local review queues.
-/docs/feature-requests/
-audit/
-# Bench run artefacts: local serial logs and verdicts, appended on every run.
+# Machine-local working state: records, cross-repo requests, review queue, archive, drained bench runs
+/var/
+# Bench run artefacts (rustyfarian-bench): per-run serial logs and results (results record board MACs)
 bench/*/logs/
 bench/*/results.jsonl
 # Per-machine bench values (board MACs).
 bench/bench.local.toml
+# secrets (SOPS + age): shared-secrets/ is SOPS-encrypted but stays local, because this repository is public;
+# so does the SOPS config
+shared-secrets/
+.sops.yaml
