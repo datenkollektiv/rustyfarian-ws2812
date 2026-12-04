@@ -15,15 +15,24 @@ crates now declare 1.95, while the workspace floor stays at 1.88 because the AVR
 (driver plus the pure crates it consumes) is bound by the pinned AVR nightly — see the root
 `Cargo.toml` comment and `docs/project-lore.md`.
 
-| Crate                    | Current    | Notes                                                                                                                                                                                                        |
-|:-------------------------|:-----------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `esp-hal`                | **1.2.3**  | Removed `SoftwareInterruptControl` / `SW_INTERRUPT`, added `FROM_CPU_INTRn` singletons (#6142). No RMT/GPIO changes on our path; RMT entries are P4/S31 support. Still depends on `paste` directly           |
-| `esp-rtos`               | **0.4.0**  | `start(timer, FROM_CPU_INTR0<'static>)` on every chip, no arch cfg. Fixes a potential RISC-V crash (#5641) and task-stack lifetime bugs (#6032, #6027). Requires `embassy-executor 0.10`, `embassy-sync 0.8` |
-| `esp-bootloader-esp-idf` | **0.6.0**  | Pulls `esp-storage 0.10.0` (new transitive) alongside `esp-alloc 0.11.0`                                                                                                                                     |
-| `esp-println`            | **0.18.0** |                                                                                                                                                                                                              |
-| `embassy-executor`       | **0.10.0** | Unchanged — still what `esp-rtos 0.4` requires                                                                                                                                                               |
-| `embassy-sync`           | **0.8.0**  | Unchanged — still what `esp-rtos 0.4` requires                                                                                                                                                               |
-| `embassy-time`           | **0.5.1**  | Unchanged — `esp-rtos` does not depend on it (uses `embassy-time-driver 0.2` + `embassy-time-queue-utils 0.3`)                                                                                               |
+| Crate                    | Current    | Notes                                    |
+|:-------------------------|:-----------|:-----------------------------------------|
+| `esp-hal`                | **1.2.3**  | `FROM_CPU_INTRn` singletons; see below   |
+| `esp-rtos`               | **0.4.0**  | New `start` signature; see below         |
+| `esp-bootloader-esp-idf` | **0.6.0**  | Pulls `esp-storage 0.10.0`; see below    |
+| `esp-println`            | **0.18.0** |                                          |
+| `embassy-executor`       | **0.10.0** | Unchanged; what `esp-rtos 0.4` requires  |
+| `embassy-sync`           | **0.8.0**  | Unchanged; what `esp-rtos 0.4` requires  |
+| `embassy-time`           | **0.5.1**  | Unchanged; not an `esp-rtos` dependency  |
+
+- `esp-hal`: removed `SoftwareInterruptControl` / `SW_INTERRUPT` and added `FROM_CPU_INTRn` singletons (#6142).
+- `esp-hal`: no RMT/GPIO changes on our path; the RMT entries are P4/S31 support.
+- `esp-hal` still depends on `paste` directly.
+- `esp-rtos`: `start(timer, FROM_CPU_INTR0<'static>)` on every chip, no arch cfg.
+- `esp-rtos`: fixes a potential RISC-V crash (#5641) and task-stack lifetime bugs (#6032, #6027).
+- `esp-rtos` requires `embassy-executor 0.10` and `embassy-sync 0.8`.
+- `esp-bootloader-esp-idf` pulls `esp-storage 0.10.0` (new transitive) alongside `esp-alloc 0.11.0`.
+- `embassy-time`: `esp-rtos` uses `embassy-time-driver 0.2` and `embassy-time-queue-utils 0.3` instead.
 
 `esp-sync 0.3.0` still ships the deliberate `embassy-sync` 0.6.2 / 0.7.2 / 0.8.0 shim set;
 multiple `embassy-sync` versions in `Cargo.lock` remain expected. `esp-riscv-rt` moved to 0.15.0,
@@ -32,7 +41,7 @@ multiple `embassy-sync` versions in `Cargo.lock` remain expected. `esp-riscv-rt`
 `esp-hal` is pinned to the 1.2.3 patch (2026-11-26) since December 2026.
 Its source differs from 1.2.2 in GPIO output-disable for the upper pin bank, the Xtensa start-up literals and non-RMT internals; `src/rmt.rs` is identical.
 The companion crates did not release, so the table above is otherwise unchanged.
-Compile-verified only.
+On 2026-12-04 the pulse examples passed an unattended 60 s soak on a remote bench (ESP32-C3, C6, S3, ESP32); LED output was not observed.
 
 ---
 

@@ -1,31 +1,14 @@
 # Roadmap
 
-*Last updated: November 2026*
+*Last updated: December 2026*
 
-The April 2026 `esp-hal` release wave (`v0.5.0`) is shipped, the AVR bit-bang
-driver is the recommended backend (per ADR 007), the GPIO8 RMT hang is
-resolved upstream, and the Xtensa ESP32 / WROOM-32 bare-metal target is
-verified clean under `esp-hal 1.2.2`.
-The September 2026 wave (`esp-hal 1.2.2`, `esp-rtos 0.4.0`, MSRV 1.95) is
-compile-verified on ESP32-C3, ESP32-C6, ESP32-WROOM-32, and ESP32-S3, with
-hardware-validated results on C6 and C3 — see
-[`docs/features/archive/esp-hal-stack-upgrade-september-2026-v1.md`](features/archive/esp-hal-stack-upgrade-september-2026-v1.md) —
-and on ESP32-S3 (CrowPanel 1.28") — see
-[`docs/features/archive/esp-hal-esp32s3-support-v1.md`](features/archive/esp-hal-esp32s3-support-v1.md).
-All six crates are on crates.io: the pure-logic trio (`bunting`, `pennant`,
-`ferriswheel`) since `0.5.0`, and all three driver crates
-(`rustyfarian-avr-ws2812`, `rustyfarian-esp-idf-ws2812`,
-`rustyfarian-esp-hal-ws2812`) since the `0.6.0` wave.
-The 2026-05-05 vision review confirmed AVR as a first-class supported MCU
-family and ruled in-workspace networking demos (e.g. ESP-NOW) out of scope.
-All three embedded targets (RISC-V, AVR, Xtensa) are now gated in CI by path-filtered
-cross-target workflows.
-For the unreleased 0.8, the esp-hal and ESP-IDF drivers are interchangeable and the API is streamlined across all platforms.
-The near-term priorities are hardware validation of the long-frame paths on the current tree,
-tightening the `cargo-deny` configuration, and the hardware run for the shared-logic ladder retrofit (ADR 012).
-Mid-term priorities are removing the `esp-idf-hal` `send_and_wait` workaround
-when the upstream fix lands, `SmartLedsWriteAsync` for the async driver, and
-scoping `MAX_LEDS` correctly.
+`v0.10.0` (December 2026, family wave `2026-12`) is on crates.io: all six crates, on `esp-hal 1.2.3`, `esp-rtos 0.4.0` and `esp-idf-hal 0.48`, with the 0.8-cycle aliases removed.
+The esp-hal and ESP-IDF drivers are interchangeable, and the AVR bit-bang driver is the recommended AVR backend (ADR 007).
+RISC-V, Xtensa, AVR and ESP-IDF builds are gated in CI by path-filtered cross-target workflows.
+The 2026-05-05 vision review confirmed AVR as a first-class supported MCU family and ruled in-workspace networking demos (e.g. ESP-NOW) out of scope.
+The hardware evidence for `v0.10.0` is unattended remote-bench soaks only, so an attended bench pass leads the near term, followed by removing the `send_and_wait` workaround that `esp-idf-hal 0.48` makes unnecessary.
+Other near-term work is the AVR nightly move, the long-frame hardware follow-ups (logic-analyser captures, `place_rmt_driver_in_ram`, Wi-Fi re-bench) and tightening `cargo-deny`.
+Mid-term priorities are `SmartLedsWriteAsync` for the async driver and scoping `MAX_LEDS` correctly.
 All completed items are documented in the [CHANGELOG](../CHANGELOG.md).
 
 ```mermaid
@@ -46,13 +29,17 @@ All completed items are documented in the [CHANGELOG](../CHANGELOG.md).
 timeline
     title Fuzzy Rustyfarian WS2812 Roadmap
 
-    Near term : Logic-analyser captures of the frame sweeps
+    Near term : Attended bench pass on the 0.10.0 code state
+              : Remove send_and_wait workaround (fixed in esp-idf-hal 0.48, needs a hardware run)
+              : Move the AVR nightly to upstream's pin, then decide the MSRV floor
+              : Fix unresolved rustdoc links in pennant and the AVR driver
+              : Logic-analyser captures of the frame sweeps
               : cargo-deny — ban multiple rgb versions
               : Bench with place_rmt_driver_in_ram on
               : Downstream C3 Wi-Fi re-bench
 
-    Mid term  : Remove send_and_wait workaround (esp-idf-hal fix)
-              : SmartLedsWriteAsync for esp-hal async driver
+    Mid term  : SmartLedsWriteAsync for esp-hal async driver
+              : Toolchain refresh — ESP-IDF v6.1.1, Xtensa Rust 1.100
               : Scope MAX_LEDS and fix positional effects for strips > 256 LEDs
               : Add scope guard in grid.rs (README row done)
               : Document async support status in README driver table
@@ -70,6 +57,23 @@ timeline
 
 ## Ecosystem Integration
 
+### Move the AVR nightly to upstream's pin, then decide the MSRV floor
+
+Upstream `avr-hal` and `avr-hal-template` moved from `nightly-2025-04-27` to `nightly-2026-10-31` on 2026-11-05 (checked 2026-12-03).
+Bump `avr_nightly`, the example's `rust-toolchain.toml` and `arduino-hal` rev, and both AVR workflows, then run the Nano: bit-bang timing is toolchain-sensitive.
+The old nightly is what holds the workspace `rust-version` at 1.88, so the floor can be raised afterwards as a separate, public decision.
+The weekly early-warning job did not flag the move, because upstream `main` still builds on the old nightly; compare `rust-toolchain.toml` instead.
+
+### Toolchain refresh: ESP-IDF v6.1.1 and Xtensa Rust 1.100
+
+ESP-IDF v6.1.1 (2026-11-16) and Xtensa Rust 1.100.0.0 (2026-11-10) are out; the workspace and CI pin v6.1 and 1.97.0.0, as does the family wave `2026-12`.
+Both are wave values, so they move with the next wave, and the IDF bump rebuilds every bootloader and voids the bench records.
+
+### Fix unresolved rustdoc links in `pennant` and the AVR driver
+
+`just doc` reports 13 unresolved intra-doc links (8 in `pennant`, 5 in `rustyfarian-avr-ws2812`), which render as dead links on docs.rs.
+Seen on the `v0.10.0` tree on 2026-12-04; whether they predate that release was not checked.
+
 ### Recurring: audit `deny.toml` exceptions
 
 Each ignored advisory or per-crate licence exception in [`deny.toml`](../deny.toml)
@@ -77,12 +81,14 @@ should be re-checked periodically — the underlying upstream bug, deprecation, 
 licensing situation may have been resolved, in which case the exception can be
 removed and the dep graph cleans up.
 
-Current entries (as of 2026-05):
+Current entries (as of 2026-12):
 
 - `RUSTSEC-2024-0436` — `paste` unmaintained; a **direct** dependency of `esp-hal 1.2.3`
   as well as transitive through `riscv 0.15.0`. Bumping `riscv` alone therefore cannot
   clear it — `esp-hal` must drop `paste` first. Re-checked 2026-12-03 against 1.2.3
   (still present); re-run `cargo tree -i paste` after each `esp-hal` bump.
+- `RUSTSEC-2024-0449` — `unsafe-libyaml` unmaintained; build-script-only through `esp-config 0.8.0`, never in firmware; re-run `cargo tree -i unsafe-libyaml` after each `esp-hal` bump.
+- `RUSTSEC-2026-0543` — `chrono` unmaintained; compile-time only through the `build-time` proc-macro of `esp-idf-sys 0.39.0`; re-run `cargo tree -i chrono --target all` after each `esp-idf-sys` bump.
 
 (The `bare-metal` / `atdf2svd` exceptions previously needed for `rustyfarian-avr-ws2812`
 were eliminated in `v0.5.0` by switching the bit-bang backend to raw `cli` + `SREG`
@@ -114,6 +120,12 @@ versions in the dep graph at the time of the change.
 ---
 
 ## Hardware Driver Improvements
+
+### Attended bench pass on the 0.10.0 code state
+
+`v0.10.0` shipped on 13 unattended remote-bench soaks (C3, C6, S3, ESP32); nobody observed the LEDs.
+Run `just bench <board> --unattended` then `--attended` on the S3, C6, ESP32 and Nano, and record each full pass in `bench/README.md`.
+ADR 013 stays Proposed until the ESP boards pass.
 
 ### Logic-analyser captures of the frame sweeps
 
@@ -150,7 +162,7 @@ bare-metal only (see ADR 008).
 If a future `esp-idf-hal` release adds async RMT (tracked below), this entry
 can be updated.
 
-### Remove `send_and_wait` workaround when `esp-idf-hal` fixes `EncoderWrapper`
+### Remove the `send_and_wait` workaround (fixed upstream in `esp-idf-hal` 0.48)
 
 `esp-idf-hal 0.46.2` has a bug in `EncoderWrapper`: the `From<rmt_encode_state_t>` conversion
 panics on bitwise-OR'd flag values (e.g. `COMPLETE | MEM_FULL = 0x03`) that the C encoder
@@ -247,7 +259,9 @@ Not blocking, but tracked here to avoid being lost.
 
 ### FireEffect follow-up
 
-- **Gradient parameterisation** — `with_gradient(&'static [GradientStop])` for users who want a custom palette (e.g. blue ice, purple plasma). Requires a `GradientStop` type and piecewise-linear interpolation in `fire_color`. `no_std`-safe with a fixed-size slice; `Vec` is off the table.
+- **Gradient parameterisation** — `with_gradient(&'static [GradientStop])` for users who want a custom palette (e.g. blue ice, purple plasma).
+  - Requires a `GradientStop` type and piecewise-linear interpolation in `fire_color`.
+  - `no_std`-safe with a fixed-size slice; `Vec` is off the table.
 
 ---
 

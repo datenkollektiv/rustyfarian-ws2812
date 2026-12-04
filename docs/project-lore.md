@@ -385,7 +385,7 @@ Side effect during settings cleanup: any `Bash(cargo *)` permission entries are 
 Stash is blocked. `git worktree add` was blocked on 2026-11-01 but passed on 2026-11-12, while `git worktree remove` was blocked that day, leaving an orphaned worktree for the maintainer to remove.
 Fix: export HEAD to a scratch directory and run the recipe there.
 
-```bash
+```sh
 rm -rf /tmp/head && mkdir /tmp/head && git archive HEAD | tar -x -C /tmp/head
 ```
 
