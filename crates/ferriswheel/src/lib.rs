@@ -32,6 +32,9 @@
 //! - [`sine_full`] — full symmetric sine lookup (0→255→0, no plateau)
 //! - [`scale_brightness`] — scale an RGB color's brightness
 //! - [`lerp_color`] — linearly interpolate between two colors
+//! - [`gamma8`] — gamma-correct one 8-bit channel value (exponent 2.6)
+//! - [`gamma_rgb`] — gamma-correct all three channels of a colour
+//! - [`GAMMA_2_6`] — the 256-entry table behind both
 //!
 //! # Color type
 //!
@@ -61,6 +64,7 @@ mod cylon;
 mod effect;
 mod fire;
 mod flash;
+mod gamma;
 mod hsv;
 mod knight_rider;
 mod meteor;
@@ -82,6 +86,7 @@ pub use cylon::CylonEffect;
 pub use effect::{Direction, Effect, EffectError, MAX_LEDS};
 pub use fire::FireEffect;
 pub use flash::FlashEffect;
+pub use gamma::{gamma8, gamma_rgb, GAMMA_2_6};
 pub use hsv::hsv_to_rgb;
 pub use knight_rider::KnightRiderEffect;
 pub use meteor::MeteorEffect;
