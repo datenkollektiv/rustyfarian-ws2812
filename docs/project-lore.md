@@ -73,6 +73,18 @@ ESP-IDF uses picolibc by default since v6.0, and the `libc` crate keeps the newl
 Symptom: ``libc/esp-idf-sys constant mismatch for `O_APPEND`: esp-idf=1024 libc=8`` in `esp-idf-sys`, on every chip (reproduced 2026-12-03 with ESP-IDF v6.1).
 Fix: add `"--cfg", "espidf_picolibc"` to every `*-esp-espidf` target in `.cargo/config.toml`, and remove it again for a newlib build (ESP-IDF 5.x default).
 
+**An exact `esp-hal` pin does not hold its companions: a fresh resolve takes the newest `esp-rom-sys 0.1.x`, even one with a higher MSRV than the `esp` toolchain.**
+Symptom: `just ci-xtensa` fails before compiling with `rustc 1.97.0-nightly is not supported by ... esp-rom-sys@0.1.6 requires rustc 1.100.0` (and `esp-metadata-generated@0.7.0`), on a commit that touched no dependency; `just ci-riscv` passes on stable 1.100, and local builds pass on the old lock (reproduced 2026-12-25).
+Cause: the root `Cargo.lock` is git-ignored, so CI and every downstream firmware resolve fresh.
+Fix: hold the companion with an unused direct dependency, `esp-rom-sys = "=0.1.5"` in the esp-hal driver, until the wave moves `esp-hal`.
+`cargo update --dry-run` lists what a fresh resolve would move without touching the lock.
+
+**`libc 0.2.192` breaks `esp-idf-sys 0.39.0`: it has no `flock` for `target_os = "espidf"`, and the build-time libc check of `esp-idf-sys` still names it.**
+Symptom: every ESP-IDF build fails with ``error[E0425]: cannot find value `flock` in crate `libc` `` at `…/out/libc_checks.rs`; `just check-idf` passes locally on a lock that still holds `libc 0.2.191` (reproduced 2026-12-25, first reported by a sibling repo on 2026-12-24).
+Cause: `libc 0.2.192` (2026-12-20, rust-lang/libc#5660) removed `flock` for ESP-IDF, which declares but does not implement it; `flock` is not among the mismatches `ESP_IDF_LIBC_MISMATCHES` can ignore (crate sources read 2026-12-25).
+Fix: hold `libc` with the range `>=0.2.190, <0.2.192` as an unused dependency of the ESP-IDF driver until an `esp-idf-sys` release drops the check.
+A bare `<0.2.192` does not hold it: Cargo keeps 0.2.192 for `esp-idf-sys` and meets the bound with a second copy, `libc 0.1.12` (measured 2026-12-25).
+
 ---
 
 ## ESP32 Target Selection

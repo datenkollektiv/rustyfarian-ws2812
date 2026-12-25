@@ -24,6 +24,9 @@ features = ["esp32c6", "unstable"]
 
 [dependencies]
 esp-hal.workspace = true
+# Not used directly: holds the transitive `esp-rom-sys` below 0.1.6, which needs
+# rustc 1.100 (see the workspace Cargo.toml).
+esp-rom-sys.workspace = true
 critical-section.workspace = true
 esp-bootloader-esp-idf.workspace = true
 rgb.workspace = true
