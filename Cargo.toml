@@ -36,12 +36,28 @@ bunting = { path = "crates/bunting", version = "0.10" }
 
 # ESP32 dependencies
 esp-idf-hal = { version = "0.48" }
+# Held, not used: libc 0.2.192 dropped `flock` for espidf, and esp-idf-sys 0.39.0
+# still checks for it at build time. The root Cargo.lock is git-ignored, so a
+# fresh resolve picks 0.2.192 and every ESP-IDF build fails with "cannot find
+# value `flock` in crate `libc`". A range, not `=`, so the driver still combines
+# with another libc requirement below 0.2.192. The lower bound is needed: with a
+# bare `<0.2.192` Cargo keeps 0.2.192 for esp-idf-sys and meets the bound with a
+# second copy, libc 0.1.12. The hold ships in the published driver: a firmware
+# that requires libc 0.2.192 or newer fails to resolve against it. Drop it when
+# an esp-idf-sys release drops the check.
+libc = { version = ">=0.2.190, <0.2.192", default-features = false }
 # Exact pins are intentional: this stack uses `esp-hal/unstable` RMT and GPIO
 # matrix APIs, and companion crates are released as coordinated waves. Bumps
 # should land via the maintenance workflow (see `maintenance-plan.md`) rather
 # than transparent fresh-resolution drift. Re-run `just check-hal` after any bump.
 # Chip selection and "unstable" are forwarded via features in the driver crate.
 esp-hal = { version = "=1.2.3" }
+# Held, not used: the exact esp-hal pin does not hold its companions. A fresh
+# resolve takes esp-rom-sys 0.1.6, which requires rustc 1.100 and fails on the
+# `esp` 1.97 toolchain the Xtensa targets build with. The hold ships in the
+# published driver: a firmware that requires esp-rom-sys 0.1.6 fails to resolve
+# against it. Drop it with the wave that moves esp-hal off 1.2.
+esp-rom-sys = { version = "=0.1.5", default-features = false }
 # App descriptor required for IDF bootloader compatibility; chip feature forwarded from the driver crate.
 esp-bootloader-esp-idf = { version = "=0.6.0", default-features = false }
 # Bare-metal serial output via USB-JTAG ROM; no esp-hal dependency.

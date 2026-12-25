@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `rustyfarian-esp-idf-ws2812`: holds `libc` below 0.2.192 (`>=0.2.190, <0.2.192`); a fresh resolve otherwise picks 0.2.192, which has no `flock` for ESP-IDF and breaks the `esp-idf-sys` 0.39 build on every ESP-IDF target.
+- `rustyfarian-esp-hal-ws2812`: holds `esp-rom-sys` at `=0.1.5`; a fresh resolve otherwise picks 0.1.6, which needs rustc 1.100 and breaks builds on the `esp` 1.97 toolchain.
+  - Both holds ship in the published manifests: a firmware that itself requires `libc` 0.2.192 or newer, or `esp-rom-sys` 0.1.6, fails to resolve against these drivers until the holds are dropped.
+
 ## [0.10.0] - 2026-12-04
 
 Wave: 2026-12
