@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `ferriswheel`: `gamma8` and `gamma_rgb` gamma-correct an 8-bit channel or an `RGB8` with an exponent of 2.6, both `const fn`; `GAMMA_2_6` is the table behind them.
+  - Requested by a downstream project, filed 2026-12-20: apps kept writing their own gamma table.
+  - `GAMMA_2_6` has the shape `bunting::grid::apply_brightness_gamma` takes, next to `GAMMA_2_0`; the rustdoc says how the two differ in exponent and in brightness order.
+
 ### Fixed
 
 - `rustyfarian-esp-idf-ws2812`: holds `libc` below 0.2.192 (`>=0.2.190, <0.2.192`); a fresh resolve otherwise picks 0.2.192, which has no `flock` for ESP-IDF and breaks the `esp-idf-sys` 0.39 build on every ESP-IDF target.
