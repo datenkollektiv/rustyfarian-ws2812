@@ -57,7 +57,7 @@ esp-hal = { version = "=1.2.3" }
 # `esp` 1.97 toolchain the Xtensa targets build with. The hold ships in the
 # published driver: a firmware that requires esp-rom-sys 0.1.6 fails to resolve
 # against it. Drop it with the wave that moves esp-hal off 1.2.
-esp-rom-sys = { version = "=0.1.5", default-features = false }
+esp-rom-sys = { version = "=0.1.6", default-features = false }
 # App descriptor required for IDF bootloader compatibility; chip feature forwarded from the driver crate.
 esp-bootloader-esp-idf = { version = "=0.6.0", default-features = false }
 # Bare-metal serial output via USB-JTAG ROM; no esp-hal dependency.
