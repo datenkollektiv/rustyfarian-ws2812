@@ -45,7 +45,7 @@ esp-idf-hal = { version = "0.48" }
 # second copy, libc 0.1.12. The hold ships in the published driver: a firmware
 # that requires libc 0.2.192 or newer fails to resolve against it. Drop it when
 # an esp-idf-sys release drops the check.
-libc = { version = ">=0.2.190, <0.2.192", default-features = false }
+libc = { version = ">=0.2.190, <0.2.193", default-features = false }
 # Exact pins are intentional: this stack uses `esp-hal/unstable` RMT and GPIO
 # matrix APIs, and companion crates are released as coordinated waves. Bumps
 # should land via the maintenance workflow (see `maintenance-plan.md`) rather
